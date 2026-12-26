@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frankenstein Deep Dive</title>
+<meta name="claude:search" content="A trivia game on the plot of Frankenstein through Chapter 10. Seven timed questions about the frame story and events, with more points for less obvious answers. A Krillion-style study game.">
+<style>
+:root{color-scheme:light;--bg:#eef4f5;--card:#fff;--fg:#10272e;--ac:#0b6e78;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#07181d;--card:#10272e;--fg:#e4f1f2;--ac:#5cc8cf;--on:#07181d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#07181d;--card:#10272e;--fg:#e4f1f2;--ac:#5cc8cf;--on:#07181d}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 Georgia,serif}
+main{max-width:34rem;margin:auto;padding:1.5rem}
+#box{background:var(--card);padding:1.25rem;border-radius:12px}
+input,button{font:inherit;width:100%;box-sizing:border-box;padding:.7rem;border-radius:8px;border:2px solid var(--ac);margin-top:.6rem}
+input{background:var(--card);color:var(--fg)}
+button{background:var(--ac);color:var(--on);cursor:pointer}
+</style></head><body><main>
+<h1>Frankenstein Deep Dive</h1><div id="box" aria-live="polite"></div></main>
+<script>
+// Each answer: [points, shown name, other accepted spellings...]
+const Q=[
+["Name a character who appears or is mentioned.",[[10,"Victor","victor frankenstein","frankenstein"],[10,"The Creature","creature","monster","the monster"],[30,"Elizabeth","elizabeth lavenza"],[30,"Walton","robert walton","captain walton"],[30,"William"],[60,"Henry Clerval","henry","clerval"],[60,"Justine","justine moritz"],[85,"M. Waldman","waldman"],[85,"M. Krempe","krempe"],[85,"Ernest"],[100,"Beaufort"]],""],
+["In the frame story, name a person who tells or receives the story.",[[30,"Victor","victor frankenstein","frankenstein"],[30,"Walton","robert walton","captain walton"],[85,"Margaret Saville","margaret","mrs saville","walton's sister","waltons sister"]],"Frame story: Walton writes letters to his sister, and Victor's story sits inside them."],
+["Name a place in the story so far.",[[10,"Geneva"],[30,"Ingolstadt"],[30,"The Arctic","arctic","north pole"],[60,"Mont Blanc"],[60,"Chamounix","chamonix"],[85,"Belrive"],[85,"Plainpalais"],[85,"Montanvert"],[85,"Naples"],[100,"Archangel"]],""],
+["Name someone who has died by Chapter 10.",[[30,"William"],[30,"Justine","justine moritz"],[60,"Caroline","victor's mother","victors mother","mother","caroline frankenstein"],[100,"Beaufort"]],"Order: Victor's mother, then William, then Justine."],
+["Name a writer or thinker young Victor studies.",[[60,"Cornelius Agrippa","agrippa"],[85,"Paracelsus"],[85,"Albertus Magnus","magnus"],[100,"Pliny"],[100,"Buffon"]],"His early reading leads to his obsession with the secret of life."],
+["Name something in nature that matters to the story.",[[30,"Lightning","storm","thunderstorm"],[30,"Ice","sea ice"],[60,"Mountains","mountain","alps","the alps"],[60,"Glacier","sea of ice"],[85,"Oak tree","oak","tree"],[85,"Lake","lake geneva"]],"A lightning-struck oak changes young Victor's interests."],
+["Name a feeling Victor has after the creation.",[[10,"Guilt","guilty"],[30,"Horror","horrified"],[30,"Fear","afraid","terror"],[60,"Disgust"],[60,"Despair"],[60,"Remorse"],[85,"Anger","rage","hatred"],[85,"Anxiety","nervousness"]],"Guilt and horror are useful essay themes."]];
+const box=document.getElementById('box');let i=0,score=0,t,left;
+const norm=s=>s.toLowerCase().replace(/’/g,"'").replace(/[^a-z' ]/g,'').replace(/^(the|m|a) /,'').trim();
+function show(h,label,fn){box.innerHTML=h+'<button>'+label+'</button>';box.querySelector('button').onclick=fn}
+function ask(){left=25;box.innerHTML='<p>Question '+(i+1)+' of 7 · <b id="s">25</b> s</p><h2>'+Q[i][0]+'</h2><input aria-label="Your answer" autocomplete="off"><button>Dive</button>';
+const f=box.querySelector('input');f.focus();f.onkeydown=e=>{if(e.key==='Enter')done(f.value)};box.querySelector('button').onclick=()=>done(f.value);
+t=setInterval(()=>{document.getElementById('s').textContent=--left;if(left<=0)done(f.value)},1000)}
+function done(v){clearInterval(t);const n=norm(v),a=Q[i][1].find(x=>x.slice(1).some(y=>norm(y)===n));const p=a?a[0]:0;score+=p;
+show('<h2>+'+p+' points</h2><p>'+(a?'Correct: '+a[1]:'Not on my list.')+'</p><p><b>Answers:</b> '+Q[i][1].map(x=>x[1]+' ('+x[0]+')').join(', ')+'</p><p>'+Q[i][2]+'</p>','Next',()=>{++i<7?ask():show('<h2>You scored '+score+'</h2>','Play again',start)})}
+function start(){i=0;score=0;show('<p>Seven questions, 25 seconds each. Rarer answers score more. No spoilers past Chapter 10.</p>','Start',ask)}
+start();
+</script></body></html>
